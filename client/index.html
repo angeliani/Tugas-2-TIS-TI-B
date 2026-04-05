@@ -1,0 +1,104 @@
+<!-- Angeliani Junitaviana Herman
+245150700111021 -->
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tugas 2 TIS Angel</title>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+</head>
+<body>
+    <h1>Tugas 2 – Client App</h1>
+
+    <div class="box">
+        <h3>1. List Film (GET)</h3>
+        <button onclick="getMovies()">Ambil Data Movies</button>
+        <ul id="movieList"></ul>
+    </div>
+
+    <div class="box">
+        <h3>2. Tambah Film Baru (POST)</h3>
+        <input type="text" id="postTitle" placeholder="Judul Film">
+        <input type="text" id="postDirector" placeholder="Sutradara">
+        <input type="number" id="postYear" placeholder="Tahun Rilis">
+        <button onclick="createMovie()">Tambah Data</button>
+    </div>
+
+    <div class="box">
+        <h3>3. Update Film (PUT)</h3>
+        <input type="number" id="updateId" placeholder="ID Movie yang mau diubah">
+        <input type="text" id="updateTitle" placeholder="Judul Baru">
+        <input type="text" id="updateDirector" placeholder="Sutradara Baru">
+        <input type="number" id="updateYear" placeholder="Tahun Rilis Baru">
+        <button onclick="updateMovie()">Update Data</button>
+    </div>
+
+    <script>
+        const api = axios.create({
+            baseURL: 'http://127.0.0.1:8000/api',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json'
+            }
+        });
+
+        // GET
+        function getMovies() {
+            api.get('/movies')
+                .then(res => {
+                    const list = document.getElementById('movieList');
+                    list.innerHTML = '';
+                    res.data.forEach(movie => {
+                        list.innerHTML += `<li>ID: ${movie.id} - ${movie.title} (${movie.year}) by ${movie.director}</li>`;
+                    });
+                    console.log('GET Sukses:', res.data);
+                    alert("Data berhasil diambil");
+                })
+                .catch(err => console.error('GET error:', err));
+        }
+
+        // POST
+        function createMovie() {
+            const data = {
+                title: document.getElementById('postTitle').value,
+                director: document.getElementById('postDirector').value,
+                year: document.getElementById('postYear').value
+            };
+
+            api.post('/movies', data)
+                .then(res => {
+                    console.log('POST Sukses:', res.data);
+                    alert('Data berhasil ditambah');
+                    getMovies(); // Refresh list
+                })
+                .catch(err => {
+                    console.error('POST error:', err);
+                    alert('Gagal menambah data');
+                });
+        }
+
+        // UPDATE (PUT)
+        function updateMovie() {
+            const id = document.getElementById('updateId').value;
+            const data = {
+                title: document.getElementById('updateTitle').value,
+                director: document.getElementById('updateDirector').value,
+                year: document.getElementById('updateYear').value
+            };
+
+            api.put(`/movies/${id}`, data)
+                .then(res => {
+                    console.log('PUT Sukses:', res.data);
+                    alert('Data berhasil diupdate');
+                    getMovies(); // Refresh list
+                })
+                .catch(err => {
+                    console.error('PUT error:', err);
+                    alert('Gagal update data. Pastikan ID benar.');
+                });
+        }
+    </script>
+</body>
+</html>

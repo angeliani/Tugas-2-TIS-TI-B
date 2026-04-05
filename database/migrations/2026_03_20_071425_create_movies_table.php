@@ -16,7 +16,7 @@ return new class extends Migration
             $table->string('title');
             $table->string('director');
             $table->integer('year');
-            $table->text('description');
+            $table->text('description')->nullable();
             $table->timestamps();
         });
     }
